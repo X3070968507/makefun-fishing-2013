@@ -33,6 +33,7 @@ const SNAP_GRACE = 0.45; // seconds pinned at full tension before the line goes
 // Where each spot fishes best, matching the reeds painted in the scene: landing the
 // bobber near the mark means bigger fish and a shorter wait, so aim and charge matter.
 const SPOT_MARK_X = [520, 800, 1110];
+const PERFECT_STRIKE_SECONDS = 0.35; // answer the bite this fast for a perfect strike
 
 export function createWorld(random) {
   const state = {
@@ -206,21 +207,28 @@ export function createWorld(random) {
   function hookFish() {
     const fish = state.pendingFish;
     state.pendingFish = null;
+    // A strike inside the first slice of the bite window catches the fish off guard:
+    // it starts closer, calmer, and a clean hookset makes it worth 15% more.
+    const perfect = state.biteTimer >= BITE_WINDOW - PERFECT_STRIKE_SECONDS;
     state.hooked = {
       ...fish,
+      value: perfect ? Math.round(fish.value * 1.15) : fish.value,
+      perfect,
       x: state.bobber.x,
       y: FIELD.waterY + 60 + SPOTS[state.spot].depth * 130,
       dir: random() < 0.5 ? -1 : 1,
-      distance: 1, // 1 = far out, 0 = at the dock
+      distance: perfect ? 0.85 : 1, // 1 = far out, 0 = at the dock
       surge: 0, // -1 resting, 0 cruising, 1 surging
-      surgeTimer: range(random, 0.8, 1.6),
+      surgeTimer: range(random, 0.8, 1.6) + (perfect ? 0.6 : 0),
       flash: 0,
     };
-    state.tension = 0.25;
+    state.tension = perfect ? 0.15 : 0.25;
     state.snapTimer = 0;
     state.slackTimer = 0;
     state.mode = MODE_REEL;
-    state.message = `Hooked! A ${fish.species.name} — hold to reel, ease off its surges!`;
+    state.message = perfect
+      ? `Perfect strike! A ${fish.species.name}, caught off guard (+15% value) — reel it in!`
+      : `Hooked! A ${fish.species.name} — hold to reel, ease off its surges!`;
     state.messageTimer = 3;
     addSplash(state.hooked.x, FIELD.waterY + 4, 22);
     return EVENT_HOOK;
@@ -228,7 +236,7 @@ export function createWorld(random) {
 
   function landCatch() {
     const fish = state.hooked;
-    const entry = { species: fish.species, weightKg: fish.weightKg, value: fish.value };
+    const entry = { species: fish.species, weightKg: fish.weightKg, value: fish.value, perfect: !!fish.perfect };
     state.catchLog.push(entry);
     state.cooler.push(entry);
     state.lastCatch = entry;

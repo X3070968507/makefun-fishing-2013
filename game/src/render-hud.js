@@ -196,6 +196,9 @@ function drawCatchCard(ctx, world) {
   const lengthCm = Math.round(18 + entry.weightKg * 11);
   text(ctx, `${entry.weightKg.toFixed(2)} kg · ${lengthCm} cm · worth ${entry.value} coins`,
     x + w / 2, y + 290, 21, PALETTE.good, 'center', 800);
+  if (entry.perfect) {
+    text(ctx, 'Perfect strike — clean hookset, +15% value', x + w / 2, y + 60, 15, PALETTE.gold, 'center', 700);
+  }
   text(ctx, `Day: ${state.catchLog.length} fish · worth ${world.dayWorth()} coins — SPACE to cast again`,
     x + w / 2, y + h - 18, 15, PALETTE.muted, 'center');
 }
