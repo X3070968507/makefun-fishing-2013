@@ -14,8 +14,9 @@ You have from 06:00 to 19:00 on a mountain lake. The sun crosses the sky, and wh
 
 - **Three spots** — Sunny Shallows, Reed Bed, Deep Drop (keys `1`/`2`/`3` or click): depth trades quick small bites against slow heavy ones.
 - **Three baits** — Garden Worm, River Shrimp, Glow Lure (`Q` to cycle): each tempts a different crowd, from Silver Dace to the rare Gilded Koi.
-- **Cast** — aim with the mouse or `↑`/`↓`, hold `SPACE` or the mouse to charge power along the dotted arc, release to throw.
-- **The bite** — fish shadow the bobber, nibbles tease you (strike early and you spook it), then the real **BITE!** gives you under a second to press.
+- **Cast** — aim with the mouse or `↑`/`↓`, hold `SPACE` or the mouse to charge power along the dotted arc, release to throw. Each spot has a mark in the water: land the bobber dead on it for bigger fish and a shorter wait.
+- **The bite** — fish shadow the bobber, nibbles tease you (strike early and you spook it), then the real **BITE!** gives you under a second to press. Answer within a blink for a **perfect strike**: the fish starts closer and calmer, and a clean hookset makes it worth 15% more.
+- **Hot streak** — catches in a row build a streak (shown in the day log); from the third, each pays a growing bonus up to +50%. Any escape, snap, spook or missed bite cools it off.
 - **The fight** — hold to reel, but read the fish: when it **surges** (arrow shown), release and lean the rod against its run with `←`/`→`. Pin the tension in the red and the line snaps; leave it slack and it shakes the hook.
 - **Counted catch** — every landed fish gets a card (species, weight, length, rarity, value) and a line in the day log.
 - **Log & shop** (`Tab`) — see what the day is worth, sell the cooler, restock bait, and upgrade braided line, smooth reel and iced cooler. Score is coins; at dusk the day's worth is tallied and a new day begins.

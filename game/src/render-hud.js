@@ -60,7 +60,8 @@ function drawDayLogCard(ctx, world) {
   const rows = state.catchLog.slice(-4).reverse();
   const h = 58 + Math.max(1, rows.length) * 24;
   panel(ctx, x, y, w, h, 14);
-  text(ctx, 'DAY LOG', x + 16, y + 20, 15, PALETTE.gold, 'left', 800);
+  text(ctx, state.streak >= 2 ? `DAY LOG · streak ×${state.streak}` : 'DAY LOG',
+    x + 16, y + 20, 15, PALETTE.gold, 'left', 800);
   text(ctx, `${state.catchLog.length} counted`, x + w - 16, y + 20, 14, PALETTE.muted, 'right');
   if (rows.length === 0) {
     text(ctx, 'No catch yet — cast out!', x + 16, y + 48, 15, PALETTE.paper);

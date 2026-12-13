@@ -73,6 +73,7 @@ export function createWorld(random) {
     ambientFish: [],
     soldToday: 0,
     dayWorthAtEnd: 0,
+    streak: 0, // catches in a row; from the third, each pays a growing bonus
   };
 
   function spawnAmbient() {
@@ -97,6 +98,7 @@ export function createWorld(random) {
     state.catchLog = [];
     state.cooler = [];
     state.soldToday = 0;
+    state.streak = 0;
     state.lastCatch = null;
     state.hooked = null;
     state.pendingFish = null;
@@ -236,7 +238,15 @@ export function createWorld(random) {
 
   function landCatch() {
     const fish = state.hooked;
-    const entry = { species: fish.species, weightKg: fish.weightKg, value: fish.value, perfect: !!fish.perfect };
+    state.streak += 1;
+    // A hot hand pays: the third catch in a row earns +10%, growing 10 points a
+    // catch to a +50% cap. Any escape, snap, spook or missed bite cools it off.
+    const streakBonus = state.streak >= 3
+      ? Math.round(fish.value * Math.min(0.5, 0.1 * (state.streak - 2))) : 0;
+    const entry = {
+      species: fish.species, weightKg: fish.weightKg,
+      value: fish.value + streakBonus, perfect: !!fish.perfect, streakBonus,
+    };
     state.catchLog.push(entry);
     state.cooler.push(entry);
     state.lastCatch = entry;
@@ -244,7 +254,8 @@ export function createWorld(random) {
     state.tension = 0;
     state.mode = MODE_CAUGHT;
     addSplash(360, FIELD.waterY + 2, 30);
-    state.message = `Catch #${state.catchLog.length} counted: ${fish.species.name}, ${fish.weightKg.toFixed(1)} kg, worth ${fish.value} coins.`;
+    state.message = `Catch #${state.catchLog.length} counted: ${fish.species.name}, ${fish.weightKg.toFixed(1)} kg, worth ${entry.value} coins.`
+      + (streakBonus > 0 ? ` Streak ×${state.streak} bonus +${streakBonus}!` : '');
     state.messageTimer = 5;
     return EVENT_CATCH;
   }
@@ -252,6 +263,7 @@ export function createWorld(random) {
   function loseFish(reason, event) {
     state.hooked = null;
     state.pendingFish = null;
+    state.streak = 0;
     state.tension = 0;
     state.mode = MODE_LOST;
     state.message = reason;
@@ -450,6 +462,7 @@ export function createWorld(random) {
           state.message = 'Too soon! You struck at a nibble and spooked it.';
           state.messageTimer = 2.6;
           state.pendingFish = null;
+          state.streak = 0;
           events |= EVENT_ESCAPE;
         } else if (state.waitTimer <= 0) {
           state.mode = MODE_BITE;
@@ -469,6 +482,7 @@ export function createWorld(random) {
           state.message = 'Too late — it took the bait and left.';
           state.messageTimer = 2.6;
           state.pendingFish = null;
+          state.streak = 0;
           events |= EVENT_ESCAPE;
         }
         break;
