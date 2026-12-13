@@ -30,6 +30,9 @@ export const MODE_DAY_END = 'dayend';
 const ROD_TIP = { x: 318, y: 330 };
 const BITE_WINDOW = 0.95; // seconds to answer a bite
 const SNAP_GRACE = 0.45; // seconds pinned at full tension before the line goes
+// Where each spot fishes best, matching the reeds painted in the scene: landing the
+// bobber near the mark means bigger fish and a shorter wait, so aim and charge matter.
+const SPOT_MARK_X = [520, 800, 1110];
 
 export function createWorld(random) {
   const state = {
@@ -47,6 +50,7 @@ export function createWorld(random) {
     chargeDir: 1,
     bobber: { x: ROD_TIP.x, y: ROD_TIP.y, vx: 0, vy: 0, landed: false },
     waitTimer: 0,
+    castAccuracy: 0.5, // 0 = far off the spot's mark, 1 = dead on it
     nibblesLeft: 0,
     nibbleTimer: 0,
     biteTimer: 0,
@@ -135,8 +139,9 @@ export function createWorld(random) {
       roll -= weights[i];
       if (roll <= 0) { species = SPECIES[i]; break; }
     }
-    // Weight skews small; a long cast into deep water skews it back up.
-    const skew = Math.pow(random(), 1.6 - SPOTS[state.spot].depth * 0.7);
+    // Weight skews small; deep water and a cast dead on the mark skew it back up.
+    const skew = Math.pow(random(),
+      1.6 - SPOTS[state.spot].depth * 0.7 - state.castAccuracy * 0.35);
     const weightKg = species.weightKg[0] + skew * (species.weightKg[1] - species.weightKg[0]);
     const value = Math.max(2, Math.round(weightKg * species.coinsPerKg * sellMultiplier()));
     return { species, weightKg, value };
@@ -179,16 +184,21 @@ export function createWorld(random) {
     state.bobber.landed = true;
     state.bobber.y = FIELD.waterY + 6;
     state.mode = MODE_WAIT;
+    state.castAccuracy = clamp(1 - Math.abs(state.bobber.x - SPOT_MARK_X[state.spot]) / 340, 0, 1);
     state.pendingFish = chooseFish();
-    // Better bait and the right hour shorten the wait; deep water takes its time.
+    // Better bait, the right hour and an accurate cast shorten the wait; deep water
+    // takes its time, and a cast far off the mark fishes poorly until it settles.
     const phase = phaseAt(dayFraction());
     const appetite = state.pendingFish.species.time[phase] * state.pendingFish.species.bait[state.bait];
-    state.waitTimer = range(random, 2.2, 5.5) * (1.35 - appetite * 0.55) * (0.8 + SPOTS[state.spot].depth * 0.5);
+    state.waitTimer = range(random, 2.2, 5.5) * (1.35 - appetite * 0.55)
+      * (0.8 + SPOTS[state.spot].depth * 0.5) * (1.18 - state.castAccuracy * 0.36);
     state.nibblesLeft = 1 + Math.floor(random() * 3);
     state.nibbleTimer = state.waitTimer * range(random, 0.35, 0.6);
     addRipple(state.bobber.x, FIELD.waterY + 8, true);
     addSplash(state.bobber.x, FIELD.waterY + 4, 14);
-    state.message = `Fishing the ${SPOTS[state.spot].name} with a ${BAITS[state.bait].name}…`;
+    const castWord = state.castAccuracy >= 0.8 ? 'Dead on the mark!'
+      : state.castAccuracy >= 0.45 ? 'A fair cast.' : 'Off the mark — thinner water here.';
+    state.message = `${castWord} Fishing the ${SPOTS[state.spot].name} with a ${BAITS[state.bait].name}…`;
     state.messageTimer = 2.5;
     return EVENT_SPLASH;
   }
